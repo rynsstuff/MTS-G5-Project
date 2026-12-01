@@ -19,7 +19,7 @@ enum class NavTab(val viewId: Int, val target: Class<out Activity>?) {
     HOME(R.id.navHome, DashboardActivity::class.java),
     PRODUCT(R.id.navProduct, ProductListActivity::class.java),
     KASIR(R.id.navKasir, KasirActivity::class.java),
-    REPORT(R.id.navReport, null)   // halaman Laporan belum ada
+    REPORT(R.id.navReport, LaporanActivity::class.java)
 }
 
 object BottomNav {
