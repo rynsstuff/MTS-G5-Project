@@ -38,7 +38,7 @@
             android:textColor="@color/navy"
             android:textSize="15sp"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@id/ivProduct"
+            app:layout_constraintEnd_toStartOf="@id/ivMore"
             app:layout_constraintStart_toEndOf="@id/ivProduct"
             app:layout_constraintTop_toTopOf="@id/ivProduct"
             tools:text="Indomie Goreng Spesial"/>

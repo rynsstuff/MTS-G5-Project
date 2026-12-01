@@ -11,6 +11,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
+import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 enum class NavTab(val viewId: Int, val target: Class<out Activity>?) {
     HOME(R.id.navHome, DashboardActivity::class.java),
@@ -21,6 +24,12 @@ enum class NavTab(val viewId: Int, val target: Class<out Activity>?) {
 
 object BottomNav {
     fun setup(activity: Activity, selected: NavTab) {
+        val navRoot = activity.findViewById<View>(NavTab.HOME.viewId).parent.parent as View
+        ViewCompat.setOnApplyWindowInsetsListener(navRoot) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bars.bottom)
+            insets
+        }
         NavTab.entries.forEach { tab ->
             val tabView = activity.findViewById<LinearLayout>(tab.viewId)
             applyStyle(tabView, tab == selected)

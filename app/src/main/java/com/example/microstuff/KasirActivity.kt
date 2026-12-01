@@ -14,6 +14,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.microstuff.adapter.BestSellerAdapter
 import com.example.microstuff.adapter.CartAdapter
@@ -68,13 +70,19 @@ class KasirActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_kasir)
 
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, 0)
+            insets
+        }
+
         initViews()
         seedInitialData()
         setupRecyclerViews()
         setupSearchAndActions()
         setupPaymentSelection()
         setupCashChips()
-        setupBottomNavigation()
+        BottomNav.setup(this, NavTab.KASIR)
 
         generateTransactionCode()
         recalculateTotals()
