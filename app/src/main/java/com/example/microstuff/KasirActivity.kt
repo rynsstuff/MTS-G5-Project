@@ -20,7 +20,6 @@ import com.example.microstuff.adapter.CartAdapter
 import com.example.microstuff.model.CartItem
 import com.example.microstuff.model.Product
 import com.example.microstuff.utils.CurrencyFormatter
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.SimpleDateFormat
