@@ -1,36 +1,37 @@
 package com.example.microstuff
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
+import android.text.TextUtils
 import android.text.TextWatcher
+import android.view.Gravity
 import android.view.View
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.RecyclerView
-import com.example.microstuff.adapter.BestSellerAdapter
-import com.example.microstuff.adapter.CartAdapter
 import com.example.microstuff.model.CartItem
 import com.example.microstuff.model.Product
 import com.example.microstuff.utils.CurrencyFormatter
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+@SuppressLint("SetTextI18n")
 class KasirActivity : AppCompatActivity() {
-
-    private lateinit var bestSellerAdapter: BestSellerAdapter
-    private lateinit var cartAdapter: CartAdapter
 
     private val allProducts = mutableListOf<Product>()
     private val cartItems = mutableListOf<CartItem>()
@@ -41,7 +42,11 @@ class KasirActivity : AppCompatActivity() {
     private var isExactCashSelected = true
     private var transactionCounter = 25
 
-    // UI References
+    // UI Containers & Views
+    private lateinit var containerBestSellers: LinearLayout
+    private lateinit var containerCartItems: LinearLayout
+    private lateinit var cardEmptyCart: MaterialCardView
+
     private lateinit var tvTransactionNumber: TextView
     private lateinit var tvCartItemBadge: TextView
     private lateinit var tvSummarySubtotal: TextView
@@ -71,7 +76,8 @@ class KasirActivity : AppCompatActivity() {
 
         initViews()
         seedInitialData()
-        setupRecyclerViews()
+        renderBestSellers(allProducts)
+        renderCartItems()
         setupSearchAndActions()
         setupPaymentSelection()
         setupCashChips()
@@ -82,6 +88,10 @@ class KasirActivity : AppCompatActivity() {
     }
 
     private fun initViews() {
+        containerBestSellers = findViewById(R.id.containerBestSellers)
+        containerCartItems = findViewById(R.id.containerCartItems)
+        cardEmptyCart = findViewById(R.id.cardEmptyCart)
+
         tvTransactionNumber = findViewById(R.id.tvTransactionNumber)
         tvCartItemBadge = findViewById(R.id.tvCartItemBadge)
         tvSummarySubtotal = findViewById(R.id.tvSummarySubtotal)
@@ -114,47 +124,257 @@ class KasirActivity : AppCompatActivity() {
 
         allProducts.addAll(listOf(indomie, aqua, kopi, tehBotol))
 
-        // Data keranjang awal sesuai tampilan desain Figma (Total Rp 16.000)
+        // Isi awal sesuai tampilan desain Figma (Total Rp 16.000)
         cartItems.add(CartItem(indomie, 2))
         cartItems.add(CartItem(aqua, 1))
         cartItems.add(CartItem(kopi, 1))
     }
 
-    private fun setupRecyclerViews() {
-        val rvBestSellers = findViewById<RecyclerView>(R.id.rvBestSellers)
-        bestSellerAdapter = BestSellerAdapter(allProducts) { product ->
-            addProductToCart(product)
-        }
-        rvBestSellers.adapter = bestSellerAdapter
-
-        val rvCartItems = findViewById<RecyclerView>(R.id.rvCartItems)
-        cartAdapter = CartAdapter(
-            items = cartItems,
-            onIncrease = { item ->
-                if (item.quantity < item.product.stock) {
-                    item.quantity++
-                    cartAdapter.notifyDataSetChanged()
-                    recalculateTotals()
-                } else {
-                    Toast.makeText(this, "Stok maksimal tercapai (${item.product.stock})", Toast.LENGTH_SHORT).show()
+    private fun renderBestSellers(products: List<Product>) {
+        containerBestSellers.removeAllViews()
+        for (product in products) {
+            val card = MaterialCardView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(144), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    marginEnd = dp(12)
                 }
-            },
-            onDecrease = { item ->
-                if (item.quantity > 1) {
-                    item.quantity--
-                } else {
-                    cartItems.remove(item)
-                }
-                cartAdapter.notifyDataSetChanged()
-                recalculateTotals()
-            },
-            onRemove = { item ->
-                cartItems.remove(item)
-                cartAdapter.notifyDataSetChanged()
-                recalculateTotals()
+                setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))
+                radius = dp(16).toFloat()
+                cardElevation = dp(2).toFloat()
+                strokeColor = Color.parseColor("#F4D5E0")
+                strokeWidth = dp(1)
             }
-        )
-        rvCartItems.adapter = cartAdapter
+
+            val inner = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), dp(10), dp(10), dp(10))
+            }
+
+            val imgCard = MaterialCardView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(84))
+                radius = dp(12).toFloat()
+                cardElevation = 0f
+                strokeWidth = 0
+            }
+
+            val frame = FrameLayout(this)
+            val iv = ImageView(this).apply {
+                layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setImageResource(product.imageRes)
+            }
+
+            val stockBadge = TextView(this).apply {
+                layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT).apply {
+                    gravity = Gravity.TOP or Gravity.END
+                    setMargins(dp(6), dp(6), dp(6), dp(6))
+                }
+                setBackgroundResource(R.drawable.bg_rounded_card)
+                backgroundTintList = ColorStateList.valueOf(Color.parseColor("#EBFFFFFF"))
+                setPadding(dp(7), dp(2), dp(7), dp(2))
+                text = "Stok ${product.stock}"
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                textSize = 10f
+                setTypeface(null, Typeface.BOLD)
+            }
+
+            frame.addView(iv)
+            frame.addView(stockBadge)
+            imgCard.addView(frame)
+
+            val tvName = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(8)
+                }
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                text = product.name
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                textSize = 13f
+                setTypeface(null, Typeface.BOLD)
+            }
+
+            val tvPrice = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(2)
+                }
+                text = CurrencyFormatter.formatRupiah(product.price)
+                setTextColor(ContextCompat.getColor(context, R.color.berry_primary))
+                textSize = 13f
+                setTypeface(null, Typeface.BOLD)
+            }
+
+            val isAvailable = product.stock > 0
+            val btnAdd = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(34)).apply {
+                    topMargin = dp(8)
+                }
+                setBackgroundResource(R.drawable.bg_rounded_card)
+                backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(context, if (isAvailable) R.color.pink_button_soft else R.color.stepper_bg)
+                )
+                gravity = Gravity.CENTER
+                text = if (isAvailable) "+ Tambah" else "Habis"
+                setTextColor(
+                    ContextCompat.getColor(context, if (isAvailable) R.color.berry_dark else R.color.text_secondary)
+                )
+                textSize = 12f
+                setTypeface(null, Typeface.BOLD)
+                isEnabled = isAvailable
+
+                setOnClickListener { view ->
+                    view.animate().scaleX(0.93f).scaleY(0.93f).setDuration(70).withEndAction {
+                        view.animate().scaleX(1f).scaleY(1f).setDuration(70).start()
+                    }.start()
+                    addProductToCart(product)
+                }
+            }
+
+            inner.addView(imgCard)
+            inner.addView(tvName)
+            inner.addView(tvPrice)
+            inner.addView(btnAdd)
+            card.addView(inner)
+            containerBestSellers.addView(card)
+        }
+    }
+
+    private fun renderCartItems() {
+        containerCartItems.removeAllViews()
+        cardEmptyCart.visibility = if (cartItems.isEmpty()) View.VISIBLE else View.GONE
+
+        for (item in cartItems) {
+            val card = MaterialCardView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = dp(10)
+                }
+                setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))
+                radius = dp(14).toFloat()
+                cardElevation = dp(1).toFloat()
+                strokeColor = Color.parseColor("#F4D5E0")
+                strokeWidth = dp(1)
+            }
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(12), dp(12), dp(12))
+            }
+
+            val infoCol = LinearLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                orientation = LinearLayout.VERTICAL
+            }
+
+            val tvTitle = TextView(this).apply {
+                text = item.product.cartName
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                textSize = 14f
+                setTypeface(null, Typeface.BOLD)
+            }
+
+            val priceRow = LinearLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(3)
+                }
+                orientation = LinearLayout.HORIZONTAL
+            }
+
+            val tvFormula = TextView(this).apply {
+                text = "${CurrencyFormatter.formatRupiah(item.product.price)} × ${item.quantity} = "
+                setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+                textSize = 12f
+            }
+
+            val tvSubtotal = TextView(this).apply {
+                text = CurrencyFormatter.formatRupiah(item.subtotal)
+                setTextColor(ContextCompat.getColor(context, R.color.berry_primary))
+                textSize = 13f
+                setTypeface(null, Typeface.BOLD)
+            }
+
+            priceRow.addView(tvFormula)
+            priceRow.addView(tvSubtotal)
+            infoCol.addView(tvTitle)
+            infoCol.addView(priceRow)
+
+            // Stepper [- qty +]
+            val stepper = LinearLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(34))
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.bg_rounded_card)
+                backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.stepper_bg))
+                setPadding(dp(4), 0, dp(4), 0)
+            }
+
+            val btnMinus = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(26), dp(28))
+                gravity = Gravity.CENTER
+                text = "−"
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                textSize = 16f
+                setTypeface(null, Typeface.BOLD)
+                setOnClickListener {
+                    if (item.quantity > 1) {
+                        item.quantity--
+                    } else {
+                        cartItems.remove(item)
+                    }
+                    renderCartItems()
+                    recalculateTotals()
+                }
+            }
+
+            val tvQty = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(24), LinearLayout.LayoutParams.WRAP_CONTENT)
+                gravity = Gravity.CENTER
+                text = item.quantity.toString()
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                textSize = 13f
+                setTypeface(null, Typeface.BOLD)
+            }
+
+            val btnPlus = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(26), dp(28))
+                gravity = Gravity.CENTER
+                text = "+"
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                textSize = 16f
+                setTypeface(null, Typeface.BOLD)
+                setOnClickListener {
+                    if (item.quantity < item.product.stock) {
+                        item.quantity++
+                        renderCartItems()
+                        recalculateTotals()
+                    } else {
+                        Toast.makeText(this@KasirActivity, "Stok maksimal tercapai (${item.product.stock})", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+
+            stepper.addView(btnMinus)
+            stepper.addView(tvQty)
+            stepper.addView(btnPlus)
+
+            val ivDelete = ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(32), dp(32)).apply {
+                    marginStart = dp(6)
+                }
+                setPadding(dp(6), dp(6), dp(6), dp(6))
+                setImageResource(R.drawable.ic_delete)
+                setOnClickListener {
+                    cartItems.remove(item)
+                    renderCartItems()
+                    recalculateTotals()
+                }
+            }
+
+            row.addView(infoCol)
+            row.addView(stepper)
+            row.addView(ivDelete)
+            card.addView(row)
+            containerCartItems.addView(card)
+        }
     }
 
     private fun addProductToCart(product: Product) {
@@ -174,7 +394,7 @@ class KasirActivity : AppCompatActivity() {
                 return
             }
         }
-        cartAdapter.notifyDataSetChanged()
+        renderCartItems()
         recalculateTotals()
     }
 
@@ -182,22 +402,30 @@ class KasirActivity : AppCompatActivity() {
         val etSearch = findViewById<EditText>(R.id.etSearchProduct)
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
-                val query = s.toString().trim().lowercase()
+                val query = s.toString().trim().lowercase(Locale.ROOT)
                 val filtered = if (query.isEmpty()) {
                     allProducts
                 } else {
                     allProducts.filter {
-                        it.name.lowercase().contains(query) || it.barcode.contains(query)
+                        it.name.lowercase(Locale.ROOT).contains(query) || it.barcode.contains(query)
                     }
                 }
-                bestSellerAdapter.updateData(filtered)
+                renderBestSellers(filtered)
             }
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
 
         findViewById<MaterialCardView>(R.id.btnScanBarcode).setOnClickListener {
-            showQuickBarcodeDialog()
+            val productNames = allProducts.map { "${it.name} (${it.barcode})" }.toTypedArray()
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Simulasi Scan Barcode")
+                .setItems(productNames) { _, which ->
+                    addProductToCart(allProducts[which])
+                    Toast.makeText(this, "${allProducts[which].name} ditambahkan", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Tutup", null)
+                .show()
         }
 
         findViewById<TextView>(R.id.tvSeeAllProducts).setOnClickListener {
@@ -208,29 +436,30 @@ class KasirActivity : AppCompatActivity() {
             if (cartItems.isEmpty()) return@setOnClickListener
             cartItems.clear()
             discountAmount = 0
-            cartAdapter.notifyDataSetChanged()
+            renderCartItems()
             recalculateTotals()
         }
 
         findViewById<LinearLayout>(R.id.rowDiscount).setOnClickListener {
-            showDiscountDialog()
+            val input = EditText(this).apply {
+                inputType = InputType.TYPE_CLASS_NUMBER
+                hint = "Masukkan nominal diskon (Rp)"
+                setText(if (discountAmount > 0) discountAmount.toString() else "")
+            }
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Potongan / Diskon Transaksi")
+                .setView(input)
+                .setPositiveButton("Terapkan") { _, _ ->
+                    discountAmount = input.text.toString().toIntOrNull() ?: 0
+                    recalculateTotals()
+                }
+                .setNegativeButton("Batal", null)
+                .show()
         }
 
         findViewById<MaterialCardView>(R.id.btnCheckout).setOnClickListener {
             processCheckout()
         }
-    }
-
-    private fun showQuickBarcodeDialog() {
-        val productNames = allProducts.map { "${it.name} (${it.barcode})" }.toTypedArray()
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Simulasi Scan Barcode")
-            .setItems(productNames) { _, which ->
-                addProductToCart(allProducts[which])
-                Toast.makeText(this, "${allProducts[which].name} ditambahkan", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Tutup", null)
-            .show()
     }
 
     private fun setupPaymentSelection() {
@@ -243,12 +472,14 @@ class KasirActivity : AppCompatActivity() {
         selectedPaymentMethod = method
         val activeColor = ContextCompat.getColor(this, R.color.rose_active)
         val inactiveColor = ContextCompat.getColor(this, R.color.white)
+        val inactiveStroke = Color.parseColor("#F4D5E0")
         val whiteText = ContextCompat.getColor(this, R.color.white)
         val darkText = ContextCompat.getColor(this, R.color.text_primary)
 
-        cardPayCash.setCardBackgroundColor(inactiveColor)
-        cardPayQris.setCardBackgroundColor(inactiveColor)
-        cardPayTransfer.setCardBackgroundColor(inactiveColor)
+        listOf(cardPayCash, cardPayQris, cardPayTransfer).forEach {
+            it.setCardBackgroundColor(inactiveColor)
+            it.strokeColor = inactiveStroke
+        }
         tvPayCash.setTextColor(darkText)
         tvPayQris.setTextColor(darkText)
         tvPayTransfer.setTextColor(darkText)
@@ -259,6 +490,7 @@ class KasirActivity : AppCompatActivity() {
         when (method) {
             "Tunai / Cash" -> {
                 cardPayCash.setCardBackgroundColor(activeColor)
+                cardPayCash.strokeColor = activeColor
                 tvPayCash.setTextColor(whiteText)
                 tvPayCash.text = "💵 ✓\nTunai / Cash"
                 layoutCashReceived.visibility = View.VISIBLE
@@ -266,6 +498,7 @@ class KasirActivity : AppCompatActivity() {
             }
             "QRIS" -> {
                 cardPayQris.setCardBackgroundColor(activeColor)
+                cardPayQris.strokeColor = activeColor
                 tvPayQris.setTextColor(whiteText)
                 tvPayQris.text = "📱 ✓\nQRIS"
                 layoutCashReceived.visibility = View.GONE
@@ -273,6 +506,7 @@ class KasirActivity : AppCompatActivity() {
             }
             "Transfer" -> {
                 cardPayTransfer.setCardBackgroundColor(activeColor)
+                cardPayTransfer.strokeColor = activeColor
                 tvPayTransfer.setTextColor(whiteText)
                 tvPayTransfer.text = "🏛️ ✓\nTransfer"
                 layoutCashReceived.visibility = View.GONE
@@ -307,30 +541,26 @@ class KasirActivity : AppCompatActivity() {
             recalculateTotals()
         }
         chipCustomCash.setOnClickListener {
-            showCustomCashDialog()
-        }
-    }
-
-    private fun showCustomCashDialog() {
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER
-            hint = "Masukkan jumlah uang diterima (Rp)"
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Nominal Uang Diterima")
-            .setView(input)
-            .setPositiveButton("Gunakan") { _, _ ->
-                val amount = input.text.toString().toIntOrNull()
-                if (amount != null && amount > 0) {
-                    isExactCashSelected = false
-                    receivedCash = amount
-                    chipCustomCash.text = CurrencyFormatter.formatRupiah(amount)
-                    highlightCashChip(chipCustomCash)
-                    recalculateTotals()
-                }
+            val input = EditText(this).apply {
+                inputType = InputType.TYPE_CLASS_NUMBER
+                hint = "Masukkan jumlah uang diterima (Rp)"
             }
-            .setNegativeButton("Batal", null)
-            .show()
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Nominal Uang Diterima")
+                .setView(input)
+                .setPositiveButton("Gunakan") { _, _ ->
+                    val amount = input.text.toString().toIntOrNull()
+                    if (amount != null && amount > 0) {
+                        isExactCashSelected = false
+                        receivedCash = amount
+                        chipCustomCash.text = CurrencyFormatter.formatRupiah(amount)
+                        highlightCashChip(chipCustomCash)
+                        recalculateTotals()
+                    }
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
     }
 
     private fun highlightCashChip(selected: TextView) {
@@ -345,24 +575,6 @@ class KasirActivity : AppCompatActivity() {
         }
         selected.backgroundTintList = pinkTint
         selected.setTextColor(darkBerry)
-    }
-
-    private fun showDiscountDialog() {
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER
-            hint = "Masukkan nominal diskon (Rp)"
-            setText(if (discountAmount > 0) discountAmount.toString() else "")
-        }
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Potongan / Diskon Transaksi")
-            .setView(input)
-            .setPositiveButton("Terapkan") { _, _ ->
-                discountAmount = input.text.toString().toIntOrNull() ?: 0
-                recalculateTotals()
-            }
-            .setNegativeButton("Batal", null)
-            .show()
     }
 
     private fun recalculateTotals() {
@@ -402,10 +614,11 @@ class KasirActivity : AppCompatActivity() {
         cartItems.forEach { cartItem ->
             cartItem.product.stock = (cartItem.product.stock - cartItem.quantity).coerceAtLeast(0)
         }
-        bestSellerAdapter.notifyDataSetChanged()
+        renderBestSellers(allProducts)
 
+        val formattedCounter = String.format(Locale.US, "%04d", transactionCounter)
         val receiptSummary = buildString {
-            appendLine("No. Transaksi : #TRX-${getTodayDate()}-${String.format("%04d", transactionCounter)}")
+            appendLine("No. Transaksi : #TRX-${getTodayDate()}-$formattedCounter")
             appendLine("Metode Bayar  : $selectedPaymentMethod")
             appendLine("Total Tagihan : ${CurrencyFormatter.formatRupiah(total)}")
             if (selectedPaymentMethod == "Tunai / Cash") {
@@ -426,7 +639,7 @@ class KasirActivity : AppCompatActivity() {
                 isExactCashSelected = true
                 chipCustomCash.text = "Nominal Lain"
                 highlightCashChip(chipExactCash)
-                cartAdapter.notifyDataSetChanged()
+                renderCartItems()
                 recalculateTotals()
             }
             .setCancelable(false)
@@ -434,35 +647,25 @@ class KasirActivity : AppCompatActivity() {
     }
 
     private fun generateTransactionCode() {
-        val code = String.format("%04d", transactionCounter)
-        tvTransactionNumber.text = "⚡ #TRX-${getTodayDate()}-$code"
+        val code = String.format(Locale.US, "%04d", transactionCounter)
+        tvTransactionNumber.text = "🧾 #TRX-${getTodayDate()}-\n$code"
     }
 
     private fun getTodayDate(): String {
-        return SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
+        return SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
     }
 
     private fun setupBottomNavigation() {
-        val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
-        bottomNav.selectedItemId = R.id.nav_kasir
-
-        bottomNav.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_kasir -> true
-                R.id.nav_products -> {
-                    startActivity(Intent(this, ProductListActivity::class.java))
-                    true
-                }
-                R.id.nav_home -> {
-                    Toast.makeText(this, "Halaman Beranda", Toast.LENGTH_SHORT).show()
-                    true
-                }
-                R.id.nav_report -> {
-                    Toast.makeText(this, "Halaman Laporan Penjualan", Toast.LENGTH_SHORT).show()
-                    true
-                }
-                else -> false
-            }
+        findViewById<LinearLayout>(R.id.navHome).setOnClickListener {
+            Toast.makeText(this, "Halaman Beranda", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<LinearLayout>(R.id.navProduct).setOnClickListener {
+            startActivity(Intent(this, ProductListActivity::class.java))
+        }
+        findViewById<LinearLayout>(R.id.navReport).setOnClickListener {
+            Toast.makeText(this, "Halaman Laporan Penjualan", Toast.LENGTH_SHORT).show()
         }
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
