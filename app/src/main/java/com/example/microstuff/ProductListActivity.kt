@@ -1,6 +1,7 @@
 package com.example.microstuff
 
 import android.os.Bundle
+import android.content.Intent
 import android.view.View
 import android.widget.EditText
 import android.widget.PopupMenu
@@ -153,10 +154,22 @@ class ProductListActivity : AppCompatActivity() {
 
     private fun setupBottomNav() {
         val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
-        nav.selectedItemId = R.id.nav_products
+        nav.selectedItemId = R.id.nav_product
         nav.setOnItemSelectedListener { item ->
-            when(item.itemId){
-                R.id.nav_products -> true
+            when (item.itemId) {
+                R.id.nav_product -> true
+                R.id.nav_home -> {
+                    startActivity(Intent(this, DashboardActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                    })
+                    true
+                }
+                R.id.nav_kasir -> {
+                    startActivity(Intent(this, KasirActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                    })
+                    true
+                }
                 else -> {
                     Toast.makeText(this, "${item.title} belum tersedia", Toast.LENGTH_SHORT).show()
                     false

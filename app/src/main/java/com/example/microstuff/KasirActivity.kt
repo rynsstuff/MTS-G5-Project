@@ -75,7 +75,7 @@ class KasirActivity : AppCompatActivity() {
         setupSearchAndActions()
         setupPaymentSelection()
         setupCashChips()
-        setupBottomNav()
+        setupBottomNavigation()
 
         generateTransactionCode()
         recalculateTotals()
@@ -442,29 +442,22 @@ class KasirActivity : AppCompatActivity() {
         return SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
     }
 
-    private fun setupBottomNav() {
-        val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
-        nav.selectedItemId = R.id.nav_product
-        nav.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_product -> true
-                R.id.nav_home -> {
-                    startActivity(Intent(this, DashboardActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                    })
-                    true
-                }
-                R.id.nav_kasir -> {
-                    startActivity(Intent(this, KasirActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                    })
-                    true
-                }
-                else -> {
-                    Toast.makeText(this, "${item.title} belum tersedia", Toast.LENGTH_SHORT).show()
-                    false
-                }
-            }
+    private fun setupBottomNavigation() {
+        findViewById<View>(R.id.navHome).setOnClickListener {
+            startActivity(Intent(this, DashboardActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            })
+        }
+        findViewById<View>(R.id.navProduct).setOnClickListener {
+            startActivity(Intent(this, ProductListActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            })
+        }
+        findViewById<View>(R.id.navKasir).setOnClickListener {
+
+        }
+        findViewById<View>(R.id.navReport).setOnClickListener {
+            Toast.makeText(this, "Halaman Laporan Penjualan", Toast.LENGTH_SHORT).show()
         }
     }
 }
