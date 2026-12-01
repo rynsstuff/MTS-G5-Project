@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/dashboard_logo_bg"
+        android:gravity="center"
+        android:text="MS"
+        android:textColor="@color/red_800"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_title"
+            android:textColor="@color/navy"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvStoreName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/dashboard_chip_pink"
+            android:paddingHorizontal="8dp"
+            android:text="● Toko Berkah Jaya"
+            android:textColor="@color/red_800"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/notificationButton"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:clickable="true"
+        android:contentDescription="Notifikasi"
+        android:focusable="true"
+        android:padding="10dp"
+        android:src="@drawable/ic_notifications"
+        app:tint="@color/text_secondary" />
+
+    <TextView
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/dashboard_avatar_bg"
+        android:gravity="center"
+        android:text="👤"
+        android:textSize="20sp" />
+</LinearLayout>

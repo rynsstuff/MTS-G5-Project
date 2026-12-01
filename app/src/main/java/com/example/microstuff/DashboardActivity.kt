@@ -1,6 +1,5 @@
 package com.example.microstuff
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -53,19 +52,7 @@ class DashboardActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<View>(R.id.navProducts).setOnClickListener {
-            startActivity(Intent(this, ProductListActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-            })
-        }
-        findViewById<View>(R.id.navCashier).setOnClickListener {
-            startActivity(Intent(this, KasirActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-            })
-        }
-        findViewById<View>(R.id.navReports).setOnClickListener {
-            showMessage("Menu ini belum tersedia")
-        }
+        BottomNav.setup(this, NavTab.HOME)
     }
 
     private fun showMessage(message: String) {

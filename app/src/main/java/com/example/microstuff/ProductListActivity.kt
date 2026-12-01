@@ -153,29 +153,7 @@ class ProductListActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNav() {
-        val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
-        nav.selectedItemId = R.id.nav_product
-        nav.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_product -> true
-                R.id.nav_home -> {
-                    startActivity(Intent(this, DashboardActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                    })
-                    true
-                }
-                R.id.nav_kasir -> {
-                    startActivity(Intent(this, KasirActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                    })
-                    true
-                }
-                else -> {
-                    Toast.makeText(this, "${item.title} belum tersedia", Toast.LENGTH_SHORT).show()
-                    false
-                }
-            }
-        }
+        BottomNav.setup(this, NavTab.PRODUCT)
     }
 
     private fun applyFilters(){

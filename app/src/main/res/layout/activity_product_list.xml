@@ -12,61 +12,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="12dp">
-        
-        <ImageView
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:contentDescription="@null"
-            android:src="@mipmap/ic_launcher"/>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/app_title"
-                android:textSize="16sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:id="@+id/tvStoreName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_badge"
-                android:backgroundTint="@color/red_100"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="1dp"
-                android:text="Toko Berkah Jaya"
-                android:textColor="@color/red_700"
-                android:textSize="11sp"/>
-        </LinearLayout>
-
-        <ImageView
-            android:id="@+id/ivBell"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginEnd="16dp"
-            android:contentDescription="Notifikasi"
-            android:src="@drawable/ic_notifications"
-            android:tint="@color/navy"/>
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivAvatar"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@color/red_200"
-            android:contentDescription="Profil"
-            android:scaleType="centerCrop"
-            app:shapeAppearanceOverlay="@style/ShapeCircle"/>
+        android:paddingHorizontal="16dp">
+        <include layout="@layout/include_header" />
     </LinearLayout>
 
     <LinearLayout
@@ -275,15 +222,6 @@
             tools:listitem="@layout/item_product" />
     </LinearLayout>
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/red_50"
-        app:itemActiveIndicatorStyle="@style/BottomNavIndicator"
-        app:itemIconTint="@color/nav_item"
-        app:itemTextColor="@color/nav_item"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/bottom_nav"/>
+    <include layout="@layout/include_bottomnav" />
 
 </LinearLayout>

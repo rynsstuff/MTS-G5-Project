@@ -38,9 +38,9 @@
             android:textColor="@color/navy"
             android:textSize="15sp"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@id/ivMore"
-            app:layout_constraintStart_toStartOf="@id/ivProduct"
-            app:layout_constraintTop_toBottomOf="@id/ivProduct"
+            app:layout_constraintEnd_toStartOf="@id/ivProduct"
+            app:layout_constraintStart_toEndOf="@id/ivProduct"
+            app:layout_constraintTop_toTopOf="@id/ivProduct"
             tools:text="Indomie Goreng Spesial"/>
 
         <TextView
@@ -92,7 +92,7 @@
             android:textSize="11sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/ivMore"/>
+            app:layout_constraintTop_toBottomOf="@id/ivMore"/>
 
         <TextView
             android:id="@+id/tvStock"
@@ -102,7 +102,7 @@
             android:textSize="13sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/tvStatus"
+            app:layout_constraintTop_toBottomOf="@id/tvStatus"
             tools:text="25 pcs"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
