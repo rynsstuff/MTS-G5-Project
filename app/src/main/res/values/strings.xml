@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">MicroStuff</string>
+    <string name="app_title">Microstuff</string>
+    <string name="app_tagline">Solusi kelola usaha UMKM anda</string>
+    <string name="enter_store">Masuk ke Toko</string>
+    <string name="already_have_account">Sudah punya akun?</string>
+    <string name="login">Login</string>
+
+    <string name="login_subtitle">Masuk ke akun MicroStuff anda untuk mengelola stok &amp; transaksi tokomu hari ini.</string>
+    <string name="hint_email">Email atau Username</string>
+    <string name="hint_password">Password</string>
+    <string name="forgot_password">Lupa Kata Sandi?</string>
+    <string name="remember_me">Simpan info login</string>
+    <string name="or_login_with">ATAU MASUK DENGAN</string>
+    <string name="continue_google">Lanjutkan dengan Google</string>
+    <string name="no_account">Belum punya akun?</string>
+    <string name="register_now">Daftar Sekarang</string>
+
+    <string name="register_title">Register</string>
+    <string name="register_subtitle">Buat akun sekarang untuk menggunakan MicroStuff</string>
+    <string name="hint_full_name">Nama Lengkap</string>
+    <string name="hint_email_register">Email</string>
+    <string name="hint_confirm_password">Konfirmasi Password</string>
+    <string name="register_button">Daftar</string>
+
+    <string name="product_title">Daftar Produk</string>
+    <string name="product_subtitle">Kelola stok dan katalog warung anda</string>
+    <string name="add_product">Tambah</string>
+    <string name="search_hint">Cari nama produk, barcode, SKU...</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_product">Produk</string>
+    <string name="nav_cashier">kasir</string>
+    <string name="nav_report">Laporan</string>
+</resources>
