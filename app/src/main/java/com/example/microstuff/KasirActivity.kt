@@ -448,23 +448,4 @@ class KasirActivity : AppCompatActivity() {
     private fun getTodayDate(): String {
         return SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
     }
-
-    private fun setupBottomNavigation() {
-        findViewById<View>(R.id.navHome).setOnClickListener {
-            startActivity(Intent(this, DashboardActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-            })
-        }
-        findViewById<View>(R.id.navProduct).setOnClickListener {
-            startActivity(Intent(this, ProductListActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-            })
-        }
-        findViewById<View>(R.id.navKasir).setOnClickListener {
-
-        }
-        findViewById<View>(R.id.navReport).setOnClickListener {
-            Toast.makeText(this, "Halaman Laporan Penjualan", Toast.LENGTH_SHORT).show()
-        }
-    }
 }

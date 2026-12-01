@@ -946,21 +946,6 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- ==================== CUSTOM BOTTOM NAVIGATION (FIGMA STYLE) ==================== -->
-    <LinearLayout
-        android:id="@+id/bottomNavContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:elevation="8dp"
-        android:orientation="vertical"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#F3D9E3" />
-
     <include
         android:id="@+id/bottomNavContainer"
         layout="@layout/include_bottomnav"
