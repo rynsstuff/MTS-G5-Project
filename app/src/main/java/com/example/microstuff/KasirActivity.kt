@@ -449,7 +449,7 @@ class KasirActivity : AppCompatActivity() {
         bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_kasir -> true
-                R.id.nav_product -> {
+                R.id.nav_products -> {
                     startActivity(Intent(this, ProductListActivity::class.java))
                     true
                 }

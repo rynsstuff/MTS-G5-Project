@@ -1,18 +1,30 @@
 package com.example.microstuff
 
 import android.os.Bundle
+import android.view.View
+import android.widget.EditText
+import android.widget.PopupMenu
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 
 class ProductListActivity : AppCompatActivity() {
-    private enum class SortOption(val label: String, val comparator: Comparator<Product>){
-        STOCK_ASC("Stok Terendah", compareBy<Product>{ it.stock }),
-        STOCK_DESC("Stok Tertinggi", compareByDescending<Product>{ it.stock }),
-        NAME("Nama A-Z", compareBy<Product>{ it.name.lowercase() }),
-        PRICE_ASC("Harga Terendah", compareBy<Product>{ it.price }),
-        PRICE_DESC("Harga Tertinggi", compareByDescending<Product>{ it.price }),
+    private enum class SortOption(val label: String, val comparator: Comparator<Product>) {
+        STOCK_ASC("Stok Terendah", compareBy<Product> { it.stock }),
+        STOCK_DESC("Stok Tertinggi", compareByDescending<Product> { it.stock }),
+        NAME("Nama A-Z", compareBy<Product> { it.name.lowercase() }),
+        PRICE_ASC("Harga Terendah", compareBy<Product> { it.price }),
+        PRICE_DESC("Harga Tertinggi", compareByDescending<Product> { it.price }),
     }
 
     private val allProducts = listOf(
@@ -23,6 +35,12 @@ class ProductListActivity : AppCompatActivity() {
         Product(5, "Minyak Goreng SunCo 2L", "SNC-002", "Sembako", 38500, 0),
         Product(6, "Gula Pasir Gulaku 1kg", "GLK-1KG", "Sembako", 18000, 12)
     )
+    private var selectedCategory: String? = null
+    private var query = ""
+    private var sort = SortOption.STOCK_ASC
+
+    private lateinit var adapter: ProductAdapter
+    private lateinit var tvSort: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,5 +51,125 @@ class ProductListActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        tvSort = findViewById(R.id.tvSort)
+
+        setupHeaderCounts()
+        setupRecycler()
+        setupSearch()
+        setupChips()
+        setupSort()
+        setupBottomNav()
+
+        findViewById<MaterialButton>(R.id.btnAdd).setOnClickListener {
+            Toast.makeText(this, "Tambah Produk", Toast.LENGTH_SHORT).show()
+        }
+        applyFilters()
+    }
+
+    private fun setupHeaderCounts() {
+        findViewById<TextView>(R.id.tvActiveCount).text = "${allProducts.size} Aktif"
+
+        val habis = allProducts.count { it.status == StockStatus.HABIS }
+        val tvOut = findViewById<TextView>(R.id.tvOutOfStock)
+        tvOut.text = "● $habis Habis Total"
+        tvOut.visibility = if (habis > 0) View.VISIBLE else View.GONE
+    }
+
+    private fun setupRecycler() {
+        adapter = ProductAdapter { product, anchor ->
+            PopupMenu(this, anchor).apply {
+                menu.add("Edit")
+                menu.add("Hapus")
+                setOnMenuItemClickListener {
+                    Toast.makeText(
+                        this@ProductListActivity,
+                        "${it.title} ${product.name}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    true
+                }
+                show()
+            }
+        }
+        findViewById<RecyclerView>(R.id.rvProducts).apply{
+            layoutManager = LinearLayoutManager(this@ProductListActivity)
+            adapter = this@ProductListActivity.adapter
+        }
+    }
+
+    private fun setupSearch(){
+        findViewById<EditText>(R.id.etSearch).doAfterTextChanged {
+            query = it?.toString().orEmpty().trim()
+            applyFilters()
+        }
+    }
+
+    private fun setupChips() {
+        val group = findViewById<ChipGroup>(R.id.chipGroup)
+
+        fun addChip(label: String, category: String?): Chip {
+            val chip = layoutInflater.inflate(R.layout.item_chip, group, false) as Chip
+            chip.id = View.generateViewId()
+            chip.text = label
+            chip.tag = category
+            group.addView(chip)
+            return chip
+        }
+
+        val first = addChip("Semua (${allProducts.size})", null)
+        allProducts.groupingBy{ it.category }.eachCount().forEach{
+                (cat, count) -> addChip("$cat ($count)", cat)
+        }
+        first.isChecked = true
+
+        group.setOnCheckedStateChangeListener { g, ids ->
+            val chip = ids.firstOrNull()?.let {g.findViewById<Chip>(it)}
+            selectedCategory = chip?.tag as? String
+            applyFilters()
+        }
+    }
+
+    private fun setupSort(){
+        updateSortLabel()
+        findViewById<View>(R.id.cardSort).setOnClickListener { anchor ->
+            PopupMenu(this, anchor).apply {
+                SortOption.entries.forEachIndexed { i, opt -> menu.add(0, i, i, opt.label)  }
+                setOnMenuItemClickListener {
+                    sort = SortOption.entries[it.itemId]
+                    updateSortLabel()
+                    applyFilters()
+                    true
+                }
+                show()
+            }
+        }
+    }
+
+    private fun updateSortLabel(){
+        tvSort.text = "Urutan: ${sort.label}"
+
+    }
+
+    private fun setupBottomNav() {
+        val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
+        nav.selectedItemId = R.id.nav_products
+        nav.setOnItemSelectedListener { item ->
+            when(item.itemId){
+                R.id.nav_products -> true
+                else -> {
+                    Toast.makeText(this, "${item.title} belum tersedia", Toast.LENGTH_SHORT).show()
+                    false
+                }
+            }
+        }
+    }
+
+    private fun applyFilters(){
+        val result = allProducts.filter { p -> (selectedCategory == null || p.category == selectedCategory) &&
+                (query.isEmpty() || p.name.contains(query, ignoreCase = true) ||
+                p.sku.contains(query, ignoreCase = true))
+        }.sortedWith(sort.comparator)
+        adapter.submitList(result)
     }
 }

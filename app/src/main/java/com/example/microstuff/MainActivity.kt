@@ -21,7 +21,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<View>(R.id.btnEnter).setOnClickListener {
-            Toast.makeText(this, "Masuk ke Toko", Toast.LENGTH_SHORT).show()
+//            Toast.makeText(this, "Masuk ke Toko", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, ProductListActivity::class.java))
         }
 
         findViewById<View>(R.id.login).setOnClickListener {
