@@ -7,10 +7,10 @@
 
     <style name="ShapeRounded12" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
+        <item name="cornerSize">12dp</item>
     </style>
 
-    <style name="BottomNavIndicator" parent="Widget.Material3.BottomNavigationView">
+    <style name="BottomNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/red_200</item>
         <item name="android:width">64dp</item>
         <item name="android:height">32dp</item>

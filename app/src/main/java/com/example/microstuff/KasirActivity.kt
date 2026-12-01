@@ -75,7 +75,7 @@ class KasirActivity : AppCompatActivity() {
         setupSearchAndActions()
         setupPaymentSelection()
         setupCashChips()
-        setupBottomNavigation()
+        setupBottomNav()
 
         generateTransactionCode()
         recalculateTotals()
@@ -442,26 +442,28 @@ class KasirActivity : AppCompatActivity() {
         return SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
     }
 
-    private fun setupBottomNavigation() {
-        val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
-        bottomNav.selectedItemId = R.id.nav_kasir
-
-        bottomNav.setOnItemSelectedListener { item ->
+    private fun setupBottomNav() {
+        val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
+        nav.selectedItemId = R.id.nav_product
+        nav.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_kasir -> true
-                R.id.nav_product -> {
-                    startActivity(Intent(this, ProductListActivity::class.java))
-                    true
-                }
+                R.id.nav_product -> true
                 R.id.nav_home -> {
-                    Toast.makeText(this, "Halaman Beranda", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this, DashboardActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                    })
                     true
                 }
-                R.id.nav_report -> {
-                    Toast.makeText(this, "Halaman Laporan Penjualan", Toast.LENGTH_SHORT).show()
+                R.id.nav_kasir -> {
+                    startActivity(Intent(this, KasirActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                    })
                     true
                 }
-                else -> false
+                else -> {
+                    Toast.makeText(this, "${item.title} belum tersedia", Toast.LENGTH_SHORT).show()
+                    false
+                }
             }
         }
     }
