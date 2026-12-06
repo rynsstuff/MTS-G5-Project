@@ -1,7 +1,6 @@
 package com.example.microstuff
 
 import android.os.Bundle
-import android.content.Intent
 import android.view.View
 import android.widget.EditText
 import android.widget.PopupMenu
@@ -14,10 +13,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.example.microstuff.model.Product
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class ProductListActivity : AppCompatActivity() {
     private enum class SortOption(val label: String, val comparator: Comparator<Product>) {
@@ -28,18 +28,11 @@ class ProductListActivity : AppCompatActivity() {
         PRICE_DESC("Harga Tertinggi", compareByDescending<Product> { it.price }),
     }
 
-    private val allProducts = listOf(
-        Product(1, "Indomie Goreng Spesial", "IDM-001", "Makanan & Mie", 3500, 25),
-        Product(2, "Aqua 600ml Dingin", "AQU-600", "Minuman", 4000, 8),
-        Product(3, "Kopi Kapal Api Sachet", "KPL-010", "Minuman", 5000, 3),
-        Product(4, "Teh Botol Sosro 450ml", "TBS-450", "Minuman", 5000, 15),
-        Product(5, "Minyak Goreng SunCo 2L", "SNC-002", "Sembako", 38500, 0),
-        Product(6, "Gula Pasir Gulaku 1kg", "GLK-1KG", "Sembako", 18000, 12)
-    )
+    private var allProducts: List<Product> = emptyList()
     private var selectedCategory: String? = null
     private var query = ""
     private var sort = SortOption.STOCK_ASC
-
+    private var rebuildingChips = false
     private lateinit var adapter: ProductAdapter
     private lateinit var tvSort: TextView
 
@@ -55,16 +48,26 @@ class ProductListActivity : AppCompatActivity() {
 
         tvSort = findViewById(R.id.tvSort)
 
-        setupHeaderCounts()
         setupRecycler()
         setupSearch()
-        setupChips()
+        setupChipListener()
         setupSort()
         setupBottomNav()
 
         findViewById<MaterialButton>(R.id.btnAdd).setOnClickListener {
             Toast.makeText(this, "Tambah Produk", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    override fun onResume(){
+        super.onResume()
+        refresh()
+    }
+
+    private fun refresh(){
+        allProducts = ProductRepository.all()
+        setupHeaderCounts()
+        rebuildChips()
         applyFilters()
     }
 
@@ -106,8 +109,20 @@ class ProductListActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupChips() {
+    private fun setupChipListener() {
+        findViewById<ChipGroup>(R.id.chipGroup).setOnCheckedStateChangeListener { g, ids ->
+            if (rebuildingChips) return@setOnCheckedStateChangeListener
+            val chip = ids.firstOrNull()?.let {g.findViewById<Chip>(it)}
+            selectedCategory = chip?.tag as? String
+            applyFilters()
+        }
+    }
+
+    private fun rebuildChips(){
         val group = findViewById<ChipGroup>(R.id.chipGroup)
+        val keep = selectedCategory
+        rebuildingChips = true
+        group.removeAllViews()
 
         fun addChip(label: String, category: String?): Chip {
             val chip = layoutInflater.inflate(R.layout.item_chip, group, false) as Chip
@@ -118,17 +133,14 @@ class ProductListActivity : AppCompatActivity() {
             return chip
         }
 
-        val first = addChip("Semua (${allProducts.size})", null)
-        allProducts.groupingBy{ it.category }.eachCount().forEach{
-                (cat, count) -> addChip("$cat ($count)", cat)
+        val first = addChip("Semua (@{allProducts.size})", null)
+        var toCheck = first
+        allProducts.groupingBy { it.category }.eachCount().forEach { (cat, count) ->
+            val chip = addChip("$cat ($count)", cat)
+            if (cat == keep) toCheck = chip
         }
-        first.isChecked = true
-
-        group.setOnCheckedStateChangeListener { g, ids ->
-            val chip = ids.firstOrNull()?.let {g.findViewById<Chip>(it)}
-            selectedCategory = chip?.tag as? String
-            applyFilters()
-        }
+        rebuildingChips = false
+        group.check(toCheck.id)
     }
 
     private fun setupSort(){
@@ -159,7 +171,7 @@ class ProductListActivity : AppCompatActivity() {
     private fun applyFilters(){
         val result = allProducts.filter { p -> (selectedCategory == null || p.category == selectedCategory) &&
                 (query.isEmpty() || p.name.contains(query, ignoreCase = true) ||
-                p.sku.contains(query, ignoreCase = true))
+                p.barcode.contains(query, ignoreCase = true))
         }.sortedWith(sort.comparator)
         adapter.submitList(result)
     }
