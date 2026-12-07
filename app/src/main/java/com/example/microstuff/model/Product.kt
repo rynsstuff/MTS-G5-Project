@@ -1,7 +1,6 @@
 package com.example.microstuff.model
 
 import androidx.annotation.DrawableRes
-import com.example.microstuff.StockStatus
 
 data class Product(
     val id: String,

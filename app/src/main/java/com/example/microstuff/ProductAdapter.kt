@@ -15,6 +15,7 @@ import com.google.android.material.card.MaterialCardView
 import java.text.NumberFormat
 import java.util.Locale
 import com.example.microstuff.model.Product
+import com.example.microstuff.model.StockStatus
 
 class ProductAdapter(private val onMoreClicks: (Product, View) -> Unit): ListAdapter<Product, ProductAdapter.VH>(Diff) {
     class VH(view: View): RecyclerView.ViewHolder(view){

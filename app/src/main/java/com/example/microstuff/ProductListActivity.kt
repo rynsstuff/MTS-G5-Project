@@ -17,7 +17,7 @@ import com.example.microstuff.model.Product
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.microstuff.model.StockStatus
 
 class ProductListActivity : AppCompatActivity() {
     private enum class SortOption(val label: String, val comparator: Comparator<Product>) {
