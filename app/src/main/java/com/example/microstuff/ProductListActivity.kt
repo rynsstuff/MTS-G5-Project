@@ -133,7 +133,7 @@ class ProductListActivity : AppCompatActivity() {
             return chip
         }
 
-        val first = addChip("Semua (@{allProducts.size})", null)
+        val first = addChip("Semua (${allProducts.size})", null)
         var toCheck = first
         allProducts.groupingBy { it.category }.eachCount().forEach { (cat, count) ->
             val chip = addChip("$cat ($count)", cat)

@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import java.text.NumberFormat
 import java.util.Locale
+import com.example.microstuff.model.Product
 
 class ProductAdapter(private val onMoreClicks: (Product, View) -> Unit): ListAdapter<Product, ProductAdapter.VH>(Diff) {
     class VH(view: View): RecyclerView.ViewHolder(view){
@@ -53,7 +54,7 @@ class ProductAdapter(private val onMoreClicks: (Product, View) -> Unit): ListAda
         fun color(id: Int) = ContextCompat.getColor(ctx, id)
 
         holder.tvName.text = p.name
-        holder.tvSku.text = "SKU: ${p.sku} • ${p.category}"
+        holder.tvSku.text = "SKU: ${p.barcode} • ${p.category}"
         holder.tvPrice.text = "Rp ${rupiah.format(p.price)}"
         holder.tvStock.text = "${p.stock} pcs"
 

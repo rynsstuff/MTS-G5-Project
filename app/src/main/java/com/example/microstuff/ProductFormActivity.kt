@@ -65,7 +65,6 @@ class ProductFormActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_product_form)
 
-        // Bagian bawah ikut naik saat keyboard muncul, supaya tombol Simpan tidak tertutup.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())

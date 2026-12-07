@@ -26,10 +26,10 @@ object ProductRepository {
     fun all(): List<Product> = items.toList()
     fun find(id: String): Product? = items.firstOrNull{it.id == id}
 
-    fun cateogories(): List<String> = (DEFAULT_CATEGORIES + items.map { it.category }).distinct()
+    fun categories(): List<String> = (DEFAULT_CATEGORIES + items.map { it.category }).distinct()
 
     fun isBarcodeTaken(barcode: String, exceptId: String?): Boolean = items.any {
-        it.barcode.equals(barcode, ignoreCase = true && it.id != exceptId)
+        it.barcode.equals(barcode, ignoreCase = true) && it.id != exceptId
     }
 
     fun nextId(): String {
