@@ -55,7 +55,7 @@ class ProductListActivity : AppCompatActivity() {
         setupBottomNav()
 
         findViewById<MaterialButton>(R.id.btnAdd).setOnClickListener {
-            Toast.makeText(this, "Tambah Produk", Toast.LENGTH_SHORT).show()
+            startActivity(ProductFormActivity.newIntent(this))
         }
     }
 

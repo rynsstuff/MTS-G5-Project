@@ -31,7 +31,7 @@ class DashboardActivity : AppCompatActivity() {
             showMessage("Tidak ada notifikasi baru")
         }
         findViewById<View>(R.id.actionAddProduct).setOnClickListener {
-            showMessage("Fitur tambah produk")
+            startActivity(ProductFormActivity.newIntent(this))
         }
         findViewById<View>(R.id.actionNewTransaction).setOnClickListener {
             showMessage("Fitur transaksi baru")
