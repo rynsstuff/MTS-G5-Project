@@ -18,6 +18,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.example.microstuff.model.StockStatus
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class ProductListActivity : AppCompatActivity() {
     private enum class SortOption(val label: String, val comparator: Comparator<Product>) {
@@ -71,8 +72,20 @@ class ProductListActivity : AppCompatActivity() {
         applyFilters()
     }
 
+    private fun confirmDelete(product: Product){
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Hapus produk?")
+            .setMessage("\"${product.name}\" akan dihapus permanen. Yakin?")
+            .setPositiveButton("Hapus") {_, _ ->
+                ProductRepository.delete(product.id)
+                refresh()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
     private fun setupHeaderCounts() {
-        findViewById<TextView>(R.id.tvActiveCount).text = "${allProducts.size} Aktif"
+        findViewById<TextView>(R.id.tvActiveCount).text = "${allProducts.count { it.isActive }} Aktif"
 
         val habis = allProducts.count { it.status == StockStatus.HABIS }
         val tvOut = findViewById<TextView>(R.id.tvOutOfStock)
@@ -83,14 +96,13 @@ class ProductListActivity : AppCompatActivity() {
     private fun setupRecycler() {
         adapter = ProductAdapter { product, anchor ->
             PopupMenu(this, anchor).apply {
-                menu.add("Edit")
-                menu.add("Hapus")
+                menu.add(0, 0, 0,"Edit")
+                menu.add(0, 1, 1, "Hapus")
                 setOnMenuItemClickListener {
-                    Toast.makeText(
-                        this@ProductListActivity,
-                        "${it.title} ${product.name}",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    when (it.itemId){
+                        0 -> startActivity(ProductFormActivity.newIntent(this@ProductListActivity, product.id))
+                        1 -> confirmDelete(product)
+                    }
                     true
                 }
                 show()

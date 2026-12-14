@@ -12,7 +12,7 @@ data class Product(
     @DrawableRes val imageRes: Int = 0,
     val category: String = "Lainnya",
     val unit: String = "Pcs / Bungkus",
-    val costPrice: Int = 5,
+    val costPrice: Int = 0,
     val lowStockThreshold: Int = 5,
     val isActive: Boolean = true
 ) {

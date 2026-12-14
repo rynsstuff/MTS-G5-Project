@@ -59,7 +59,7 @@ class ProductAdapter(private val onMoreClicks: (Product, View) -> Unit): ListAda
         holder.tvPrice.text = "Rp ${rupiah.format(p.price)}"
         holder.tvStock.text = "${p.stock} pcs"
 
-        if (p.imageRes != null) holder.ivProduct.setImageResource(p.imageRes)
+        if (p.imageRes != 0) holder.ivProduct.setImageResource(p.imageRes)
         else holder.ivProduct.setImageDrawable(null)
 
         val s = when(p.status){

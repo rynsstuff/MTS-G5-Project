@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/red_100"
+    android:background="@color/red_50"
     android:orientation="vertical"
     tools:context=".ProductFormActivity">
 
@@ -48,7 +48,8 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:fillViewport="false"
-        android:overScrollMode="never">
+        android:overScrollMode="never"
+        android:background="@color/red_100">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -56,7 +57,6 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Info mode edit (hanya tampil saat edit) -->
             <LinearLayout
                 android:id="@+id/layoutEditInfo"
                 android:layout_width="match_parent"
@@ -169,7 +169,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Barcode / SKU -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -233,7 +232,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Detail produk -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -301,7 +299,6 @@
                             android:textSize="16sp" />
                     </com.google.android.material.textfield.TextInputLayout>
 
-                    <!-- Harga jual -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -332,7 +329,6 @@
                         </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
 
-                    <!-- Harga modal -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -373,7 +369,6 @@
                             tools:text="Margin: +Rp 700 (20%)" />
                     </LinearLayout>
 
-                    <!-- Stok + batas menipis -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -482,7 +477,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Produk aktif -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -530,7 +524,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Zona penghapusan (hanya tampil saat edit) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDanger"
                 android:layout_width="match_parent"
@@ -587,7 +580,6 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Tombol bawah -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
