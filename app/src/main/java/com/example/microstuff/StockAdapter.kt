@@ -86,7 +86,7 @@ class StockAdapter (private val onRestock: (Product) -> Unit) : RecyclerView.Ada
             tvName.text = p.name
             tvMin.text = "• Min: ${p.lowStockThreshold}"
 
-            val unit = p.unit.lowercase()
+            val unit = p.unit.substringBefore(" /").lowercase()
             val label: String
             val bg: Int
             val fg: Int

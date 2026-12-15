@@ -16,6 +16,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.microstuff.model.Product
 import com.example.microstuff.model.StockStatus
+import android.content.DialogInterface
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 
 class StockMonitorActivity : AppCompatActivity() {
 
@@ -31,10 +35,14 @@ class StockMonitorActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_stock_monitor)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+        val bottomBar = findViewById<View>(R.id.bottomBarContainer)
+        val bottomBarPad = bottomBar.paddingBottom
+        val scroll = findViewById<View>(R.id.scrollContent)
+        bottomBar.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+            val barHeight = bottom - top
+            if (scroll.paddingBottom != barHeight) {
+                scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight, barHeight)
+            }
         }
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
@@ -54,6 +62,8 @@ class StockMonitorActivity : AppCompatActivity() {
             layoutManager = LinearLayoutManager(this@StockMonitorActivity)
             adapter = this@StockMonitorActivity.adapter
         }
+
+        findViewById<View>(R.id.btnPurchaseNote).setOnClickListener { showPurchaseNote() }
     }
 
     override fun onResume() {
@@ -67,8 +77,52 @@ class StockMonitorActivity : AppCompatActivity() {
     }
 
     private fun onRestockClicked(product: Product) {
-        // Dialog input jumlah dibuat di langkah 4
-        Toast.makeText(this, "Restock: ${product.name}", Toast.LENGTH_SHORT).show()
+        val view = layoutInflater.inflate(R.layout.dialog_restock, null)
+        val til = view.findViewById<TextInputLayout>(R.id.tilRestockQty)
+        val et = view.findViewById<TextInputEditText>(R.id.etRestockQty)
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Restock ${product.name}")
+            .setMessage("Stok saat ini: ${product.stock} ${product.unit.substringBefore(" /").lowercase()}")
+            .setView(view)
+            .setPositiveButton("Tambah", null)   // diisi di bawah supaya dialog tidak langsung tertutup
+            .setNegativeButton("Batal", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                val qty = et.text.toString().trim().toIntOrNull()
+                if (qty == null || qty <= 0) {
+                    til.error = "Masukkan jumlah lebih dari 0"
+                    return@setOnClickListener
+                }
+                ProductRepository.update(product.copy(stock = product.stock + qty))
+                dialog.dismiss()
+                Toast.makeText(this, "Stok ${product.name} +$qty", Toast.LENGTH_SHORT).show()
+                refresh()
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showPurchaseNote() {
+        val needs = ProductRepository.all()
+            .filter { it.status != StockStatus.TERSEDIA }
+            .sortedBy { it.stock }
+
+        if (needs.isEmpty()) {
+            Toast.makeText(this, "Tidak ada produk yang perlu dikulak", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val message = needs.joinToString("\n") {
+            "• ${it.name}: stok ${it.stock} (min ${it.lowStockThreshold})"
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Catatan Kulakan")
+            .setMessage(message)
+            .setPositiveButton("Tutup", null)
+            .show()
     }
 
     private fun refresh() {
@@ -85,6 +139,10 @@ class StockMonitorActivity : AppCompatActivity() {
 
         tabRestock.text = "Restock Segera (${habis.size + menipis.size})"
         tabAll.text = "Semua (${products.size})"
+        val critical = habis.size + menipis.size
+        findViewById<TextView>(R.id.tvCriticalCount).text = "$critical Produk Kritis"
+        findViewById<View>(R.id.cardRestockBar).visibility =
+            if (critical > 0) View.VISIBLE else View.GONE
         styleTabs()
 
         val rows = mutableListOf<StockRow>()
