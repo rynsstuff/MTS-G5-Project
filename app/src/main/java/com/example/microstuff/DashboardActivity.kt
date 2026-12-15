@@ -37,7 +37,7 @@ class DashboardActivity : AppCompatActivity() {
             showMessage("Fitur transaksi baru")
         }
         findViewById<View>(R.id.actionCheckStock).setOnClickListener {
-            showMessage("Menampilkan stok barang")
+            startActivity(StockMonitorActivity.newIntent(this))
         }
         findViewById<View>(R.id.stockSeeAll).setOnClickListener {
             showMessage("Daftar stok menipis")

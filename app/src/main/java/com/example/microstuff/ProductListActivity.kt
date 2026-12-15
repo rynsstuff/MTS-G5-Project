@@ -58,6 +58,10 @@ class ProductListActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnAdd).setOnClickListener {
             startActivity(ProductFormActivity.newIntent(this))
         }
+
+        findViewById<View>(R.id.tvOutOfStock).setOnClickListener {
+            startActivity(StockMonitorActivity.newIntent(this))
+        }
     }
 
     override fun onResume(){
