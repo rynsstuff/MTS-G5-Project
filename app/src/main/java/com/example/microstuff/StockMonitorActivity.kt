@@ -45,6 +45,16 @@ class StockMonitorActivity : AppCompatActivity() {
             }
         }
 
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+            bottomBar.setPadding(
+                bottomBar.paddingLeft, bottomBar.paddingTop,
+                bottomBar.paddingRight, bottomBarPad + systemBars.bottom
+            )
+            insets
+        }
+
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
 
         tabRestock = findViewById(R.id.tabRestock)
